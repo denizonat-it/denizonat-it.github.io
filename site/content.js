@@ -18,7 +18,33 @@ text:["Ein mit KI-Unterstützung erstelltes Arbeitsblatt visualisiert drei Teiln
 {title:["Homelab","Home lab"],category:"IT",tags:"Docker · Compose",image:"",screens:[],
 text:["Für eine Übung zu Service Level Agreements habe ich eine statische Lernaufgabe in einem lokalen Container isoliert. So lässt sich die Bereitstellung testen, ohne auf persönliche Profile oder produktive Speicher zuzugreifen.","I isolated a static exercise on service level agreements in a local container. This allows deployment testing without accessing personal profiles or production storage."]},
 {title:["Speicherprüfung","Storage checks"],category:"IT",tags:"Bash · rsync · SHA-256",image:"",screens:[],
-text:["Reicht der Speicher für eine Rücksicherung? Eine mit KI-Unterstützung entwickelte Laborversion prüft den Messwert vor dem Kopieren, warnt bei Platzmangel und kontrolliert die Kopie per Prüfsumme. Sechs Testfälle decken Grenzwerte ab.","Is there enough space for a restore? An AI-assisted lab script validates free space before copying, warns if capacity is low and verifies the copy by checksum. Six tests cover boundary conditions."]}
+text:["Reicht der Speicher für eine Rücksicherung? Eine mit KI-Unterstützung entwickelte Laborversion prüft den Messwert vor dem Kopieren, warnt bei Platzmangel und kontrolliert die Kopie per Prüfsumme. Sechs Testfälle decken Grenzwerte ab.","Is there enough space for a restore? An AI-assisted lab script validates free space before copying, warns if capacity is low and verifies the copy by checksum. Six tests cover boundary conditions."]},
+{
+ title:["Media Server Automation & IT Infrastructure","Media Server Automation & IT Infrastructure"],
+ category:"IT",tags:"Debian · Python · Docker",image:"",screens:[],diagram:true,
+ text:[
+ "Wie lässt sich eine Mediathek erweitern, ohne Originale zu verändern? Auf Debian habe ich mit Python und Bash einen Import entwickelt, der zunächst die geplanten Kopien anzeigt. Erst nach Freigabe legt er neue Dateien an.",
+ "How can a media library grow without changing the originals? I built a Python and Bash import process on Debian. It previews planned copies and only creates files after explicit approval."
+ ],
+ sections:[
+  [["Architektur","Architecture"],[
+   "FFprobe liest die Spuren, FFmpeg prüft Bild und Ton. SHA-256 erkennt identische Dateien. Der Import ordnet Kopien nach Typ und Staffel. Weitere Schritte erzeugen lokale Metadaten und Vorschaubilder und melden fehlende Untertitelsprachen.",
+   "FFprobe inspects streams and FFmpeg decodes video and audio. SHA-256 identifies duplicates. The importer organises copies by type and season. Further steps generate local metadata and thumbnails and report missing subtitle languages."
+  ]],
+  [["Backup und Recovery","Backup and recovery"],[
+   "Im Labor importierte ich zwei künstliche Testclips. Der zweite Durchlauf erzeugte keine weiteren Kopien. Nach der Wiederherstellung in einen leeren Ordner stimmten alle sechs Dateien mit der Sicherungsquelle überein.",
+   "I imported two synthetic clips in the lab. A second run created no additional copies. After restoring to an empty folder, all six files matched the backup source."
+  ]],
+  [["Administration und IT-Sicherheit","Administration and security"],[
+   "Für die Linux- und Netzwerkadministration habe ich Prüfungen für NAS-Mounts, SMB/CIFS und freien Speicher umgesetzt. Docker Compose beschreibt das Containerlabor. Healthchecks und lokale Statusberichte unterstützen Monitoring und Fehlerdiagnose. Schreibschutz und getrennte Verzeichnisse begrenzen die Auswirkungen von Fehlern.",
+   "For Linux and network administration, I implemented checks for NAS mounts, SMB/CIFS and free space. Docker Compose defines the container lab. Health checks and local status reports support monitoring and troubleshooting. Read-only access and separate directories limit the impact of errors."
+  ]],
+  [["In Entwicklung","In development"],[
+   "Die Anbindung an ein laufendes NAS und Jellyfin, Containerüberwachung sowie lokale Spracherkennung und Übersetzung für Deutsch, Englisch und Türkisch müssen noch im realen Betrieb geprüft werden. Für CI/CD ist ein GitHub-Actions-Workflow vorbereitet. 16 Tests bestanden lokal. Die Ausführung in GitHub Actions steht aus.",
+   "Live NAS and Jellyfin integration, container monitoring and local speech recognition and translation for German, English and Turkish still require real-world validation. I prepared a GitHub Actions workflow for CI/CD. All 16 tests passed locally. The cloud run is pending."
+  ]]
+ ]
+}
 ]
 const career = [
 {date:["08/2025 – 08/2026","Aug 2025 – Aug 2026"],title:["Lehrkraft für Elektrotechnik und Informatik · OSZ Cottbus","Electrical engineering and computer science teacher · OSZ Cottbus"],text:["Ich plante und unterrichtete Einheiten zu elektrischen Größen, Schaltungen und technischen Systemen.","I designed and taught lessons on electrical quantities, circuits and technical systems."]},
