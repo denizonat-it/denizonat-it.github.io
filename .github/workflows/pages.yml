@@ -1,5 +1,10 @@
 name: Portfolio veröffentlichen
 on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/pages.yml']
+  schedule:
+    - cron: '17 6 * * 1'
   workflow_dispatch:
     inputs:
       approval:
@@ -37,7 +42,11 @@ jobs:
         uses: actions/deploy-pages@v4
   browser:
     needs: publish
-    runs-on: ubuntu-latest
+    if: >-
+      ${{ !cancelled() && github.repository == 'denizonat-it/denizonat-it.github.io' &&
+          github.ref == 'refs/heads/main' &&
+          (needs.publish.result == 'success' || github.event_name == 'push' || github.event_name == 'schedule') }}
+    runs-on: ubuntu-24.04
     permissions: {}
     timeout-minutes: 10
     steps:
@@ -59,6 +68,7 @@ jobs:
                 page.on('pageerror',e=>errors.push(e.message))
                 const result=await page.goto('https://denizonat-it.github.io/')
                 assert.equal(result.status(),200)
+                assert.equal(page.url(),'https://denizonat-it.github.io/')
                 await page.waitForSelector('.card')
                 for(const lang of ['de','en']){
                   assert.equal(await page.locator('html').getAttribute('lang'),lang)
