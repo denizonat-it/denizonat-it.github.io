@@ -1,0 +1,90 @@
+name: Portfolio veröffentlichen
+on:
+  workflow_dispatch:
+    inputs:
+      approval:
+        description: 'Zur Veröffentlichung FREIGABE eingeben'
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'denizonat-it/denizonat-it.github.io' && github.ref == 'refs/heads/main' && inputs.approval == 'FREIGABE'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node --check site/app.js
+          node --check site/content.js
+          test -z "$(find site -type l -print -quit)"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+  browser:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 10
+    steps:
+      - run: |
+          npm install --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node <<'JS'
+          const {chromium,devices}=require('playwright')
+          const assert=require('node:assert/strict')
+          ;(async()=>{
+            const browser=await chromium.launch()
+            try {
+              for(const [name,options] of Object.entries({
+                Desktop:{viewport:{width:1440,height:900}},
+                Smartphone:devices['Pixel 7']
+              })){
+                const page=await browser.newPage(options)
+                const errors=[]
+                page.on('pageerror',e=>errors.push(e.message))
+                const result=await page.goto('https://denizonat-it.github.io/')
+                assert.equal(result.status(),200)
+                await page.waitForSelector('.card')
+                for(const lang of ['de','en']){
+                  assert.equal(await page.locator('html').getAttribute('lang'),lang)
+                  assert.equal(await page.locator('.step').count(),5)
+                  assert.equal(await page.locator('.card').count(),6)
+                  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+                  assert(await page.locator('.float').evaluate(e=>e.getAnimations().length>0))
+                  for(const link of await page.locator('nav a').all()) await link.click()
+                  for(const card of await page.locator('.card').all()){
+                    await card.click()
+                    await page.waitForSelector('dialog[open]')
+                    assert((await page.locator('#detail p').innerText()).length>20)
+                    await page.keyboard.press('Escape')
+                  }
+                  for(const i of [1,2,3,0]){
+                    await page.locator('#filters button').nth(i).click()
+                    assert.equal(await page.locator('.card').count(),[6,1,2,3][i])
+                  }
+                  await page.click('#theme')
+                  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('dark')),lang==='de')
+                  await page.click('#lang')
+                }
+                assert.deepEqual(errors,[])
+                console.log(name,'OK')
+                await page.close()
+              }
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
