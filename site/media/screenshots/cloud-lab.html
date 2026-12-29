@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nextcloud · Laboransichten / Lab views</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui;background:#eeeee9;color:#232523;margin:auto;padding:3vw;max-width:980px}
+article{background:#fff;margin:20px 0;border-radius:20px;overflow:hidden}
+header{background:#232523;color:#fff;padding:22px 6%;font:600 13px monospace;letter-spacing:1px}
+header b{color:#ff8457}section{padding:4% 6%}h1{font-size:clamp(24px,4vw,36px);line-height:1.1;letter-spacing:-.04em;margin:8px 0 18px}
+p{color:#50534f}div{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid #ddd;flex-wrap:wrap}
+strong{font-size:14px;background:#dff4e4;color:#185238;padding:5px 12px;border-radius:20px}
+.warn{background:#ffeadf;color:#90370f}svg{width:100%;display:block}
+small{display:block;color:#575951;margin:14px 0}a{color:inherit}body:lang(de) [lang=en],body:lang(en) [lang=de]{display:none}
+</style>
+<body><a href="?lang=de">Deutsch</a> · <a href="?lang=en">English</a>
+<article id="restore"><header>01 / CLOUD LAB &nbsp; <b>SIMULATION</b></header>
+<section><h1><span lang="de">Rücksicherung prüfen</span><span lang="en">Verify a restore</span></h1>
+<p lang="de">Drei künstliche Objekte · Modell mit SQLite · keine Serververbindung</p><p lang="en">Three synthetic objects · SQLite model · no server connection</p>
+<svg viewBox="0 0 600 100" role="img" aria-label="Source → Backup → Restore">
+<path d="M160 50H220l-9-7m9 7-9 7m169-7h60l-9-7m9 7-9 7" fill="none" stroke="#fa5520" stroke-width="3"/>
+<g fill="#242622"><rect y="20" width="160" height="60" rx="12"/><rect x="220" y="20" width="160" height="60" rx="12"/><rect x="440" y="20" width="160" height="60" rx="12"/></g>
+<g fill="white" text-anchor="middle" font-family="monospace" font-size="20"><text x="80" y="57">A · 3/3</text><text x="300" y="57">Backup</text><text x="520" y="57">B · 3/3</text></g></svg>
+<div><span lang="de">Quelle und Rückprobe</span><span lang="en">Original and restored copy</span><strong>3 / 3 ✓</strong></div>
+<div><span lang="de">Abweichende Kontrollkopie</span><span lang="en">Altered control copy</span><strong class="warn" lang="de">Abweichung erkannt</strong><strong class="warn" lang="en">Mismatch detected</strong></div>
+<small lang="de">Eigene Laboransicht · kein Screenshot eines produktiven Systems</small><small lang="en">Custom lab view · no production data</small></section></article>
+<article id="monitor"><header>02 / CLOUD LAB &nbsp; <b>SIMULATION</b></header>
+<section><h1><span lang="de">Speicherreserve</span><span lang="en">Free capacity</span></h1>
+<p lang="de">Übungsregel für Grafana · Alarm nach zwei Messungen unter 15 %</p><p lang="en">Grafana exercise · alert after two readings below 15%</p>
+<svg viewBox="0 0 600 186" role="img" aria-label="21%, 14%, 12%, 17%">
+<path stroke="#dbded6" d="M20 20H580M20 60H580M20 100H580M20 140H580"/>
+<path stroke="#d44312" stroke-dasharray="6 4" d="M20 100H580"/>
+<path fill="none" stroke="#232523" stroke-width="4" d="M40 40L210 110 380 130 550 80"/>
+<g fill="#fa5520"><circle cx="40" cy="40" r="6"/><circle cx="210" cy="110" r="6"/><circle cx="380" cy="130" r="8"/><circle cx="550" cy="80" r="6"/></g>
+<g font-family="monospace" font-size="20" text-anchor="middle"><text x="40" y="23">21%</text><text x="210" y="143">14%</text><text x="380" y="165">12%</text><text x="550" y="63">17%</text></g></svg>
+<div><span lang="de">Messung 3</span><span lang="en">Reading 3</span><strong class="warn">Alarm</strong></div><div><span lang="de">Messung 4</span><span lang="en">Reading 4</span><strong>OK</strong></div>
+<small lang="de">Synthetische Messreihe · keine Live-Telemetrie</small><small lang="en">Synthetic time series · no live telemetry</small></section></article>
+<script>document.body.lang=new URLSearchParams(location.search).get('lang')==='en'?'en':'de';document.documentElement.lang=document.body.lang</script></body></html>

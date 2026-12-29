@@ -54,6 +54,17 @@ const id=e.target.closest('button')?.dataset.id
 if(id==null)return
 const p=projects[id]
 $('#detail').innerHTML=`<em>${p.tags}</em><h3>${tr(p.title)}</h3><p>${tr(p.text)}</p>`+(p.diagram?pipeline('dialog'):'')+(p.sections||[]).map(([label,body])=>`<h3>${tr(label)}</h3><p>${tr(body)}</p>`).join('')+p.screens.map(s=>`<img src="media/screenshots/${s.file}" alt="${tr(s.alt)}">`).join('')
+if(p.cloud){
+ const image=document.createElement('img')
+ image.src='media/projekte/cloud.svg'
+ image.alt=t('Client über HTTPS zu Nextcloud, Datenbank, Redis und Speicher','Client over HTTPS to Nextcloud, database, Redis and storage')
+ const link=document.createElement('a')
+ link.href='media/screenshots/cloud-lab.html?lang='+root.lang
+ link.textContent=t('Synthetische Laboransichten öffnen ↗','Open synthetic lab views ↗')
+ link.target='_blank'
+ link.rel='noopener noreferrer'
+ $('#detail').append(image,link)
+}
 $('dialog').showModal()
 $('dialog').scrollTop=0
 }

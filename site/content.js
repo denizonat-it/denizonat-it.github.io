@@ -44,6 +44,28 @@ text:["Reicht der Speicher für eine Rücksicherung? Eine mit KI-Unterstützung 
    "Live NAS and Jellyfin integration, container monitoring and local speech recognition and translation for German, English and Turkish still require real-world validation. I prepared a GitHub Actions workflow for CI/CD. All 16 tests passed locally. The cloud run is pending."
   ]]
  ]
+},
+{
+ title:["Nextcloud · Betrieb und Wiederherstellung","Nextcloud · Operations and recovery"],
+ category:"IT",tags:"Nextcloud · Docker · WebDAV",image:"cloud.svg",screens:[],cloud:true,
+ text:[
+ "Wie lässt sich nach einer Störung belegen, dass Dateien und Datenbank zusammenpassen? Für diese Frage habe ich ein isoliertes Lernlabor entworfen. Es verwendet ausschließlich künstliche Daten.",
+ "How can an operator verify that files and database records still match after an incident? I designed an isolated training lab that uses synthetic data only."
+ ],
+ sections:[
+ [["Architekturentwurf","Architecture design"],[
+ "Clients erreichen die Anwendung im Zielbild über HTTPS. Ein internes Compose-Netz trennt PostgreSQL und Redis vom Clientzugriff. Eigene Volumes halten Anwendungszustand, Daten und Datenbank getrennt. Die Compose-Konfiguration ist syntaktisch geprüft.",
+ "The design uses HTTPS for clients. An internal Compose network separates PostgreSQL and Redis from client traffic. Dedicated volumes hold application state, files and database records. The Compose configuration passed validation."
+ ]],
+ [["Im Modell getestet","Tested in the model"],[
+ "Eine Offline-Übung mit SQLite vergleicht drei Testobjekte anhand ihrer Prüfsummen. Nach der Rücksicherung stimmten alle drei überein. Das Modell erkannte eine absichtlich veränderte Kopie.",
+ "An offline SQLite exercise compares three test objects using checksums. All three matched after restoration. The model also detected a deliberately altered copy."
+ ]],
+ [["In Entwicklung","In development"],[
+ "Die vollständige Wiederherstellung einer Nextcloud-Instanz, geräteübergreifende Synchronisation, DAV und Grafana-Alarme müssen im separaten Testbetrieb noch verifiziert werden.",
+ "Full Nextcloud recovery, cross-device synchronisation, DAV and Grafana alerts still require verification in a dedicated test deployment."
+ ]]
+ ]
 }
 ]
 const career = [

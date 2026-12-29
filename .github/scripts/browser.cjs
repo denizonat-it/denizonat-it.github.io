@@ -46,10 +46,13 @@ async function check(browser, url, name, options) {
     assert.equal(result.status(),200)
     assert.equal(page.url(),url)
     const htmlHash=hash(await result.body())
+    const previous=staged && url===live && [oldHTML,'cd73b2ccdba179ae2128c0297b1f6162d1ee9e5a71f5bd1f0cf0ea99eb602070'].includes(htmlHash)
+    const previousHashes={'content.js':'01bd5959fb1cbc58ed8ce61c59e27397b5d124ada237cb3195a2038dca184f6c','app.js':'8da8bffafb27f8d8b8f0c57961f57d53c4ca61648324885d6ee780284c75ac53','style.css':expected('style.css')}
+    const total=previous?7:8
     const legacy=htmlHash===oldHTML
     console.log('LIVE', name, url, 'index.html', htmlHash, legacy?'original':'versioniert')
     const mismatches=[]
-    if(htmlHash!==expected('index.html') && !(staged && url===live && legacy)) mismatches.push('index.html')
+    if(htmlHash!==expected('index.html') && !previous) mismatches.push('index.html')
     const names=[]
     for(const response of loaded){
       const asset = new URL(response.url()).pathname.slice(1)
@@ -58,7 +61,7 @@ async function check(browser, url, name, options) {
       names.push(file)
       const digest = hash(await response.body())
       console.log('ASSET',name,asset,digest,'match='+ (digest===expected(file)))
-      if(digest!==expected(file) || (!legacy && !readFileSync('_site/index.html','utf8').includes('"'+asset+'"'))) mismatches.push(asset)
+      if(digest!==(previous?previousHashes[file]:expected(file)) || (!previous && !legacy && !readFileSync('_site/index.html','utf8').includes('"'+asset+'"'))) mismatches.push(asset)
     }
     assert.deepEqual(names.sort(),['app.js','content.js','style.css'])
     const workers=await page.evaluate(async()=>navigator.serviceWorker?(await navigator.serviceWorker.getRegistrations()).length:0)
@@ -70,7 +73,7 @@ async function check(browser, url, name, options) {
     for(const lang of ['de','en']){
       assert.equal(await page.locator('html').getAttribute('lang'),lang)
       assert.equal(await page.locator('.step').count(),5)
-      assert.equal(await cards.count(),7)
+      assert.equal(await cards.count(),total)
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       assert(await page.locator('.float').evaluate(e=>e.getAnimations().length>0))
       for(const link of await page.locator('nav a').all()) await link.click()
@@ -84,13 +87,31 @@ async function check(browser, url, name, options) {
           assert(await page.locator('dialog').evaluate(el=>el.scrollWidth<=el.clientWidth))
           await page.locator('#detail p').last().scrollIntoViewIfNeeded()
         }
+        if(!previous && (await card.innerText()).includes('Nextcloud')){
+          assert(await page.locator('#detail img').evaluate(async img=>{await img.decode();return img.naturalWidth>0}))
+          assert((await page.locator('#detail').innerText()).includes('SQLite'))
+          const sample=await browser.newPage(options)
+          try {
+            const response=await sample.goto(await page.locator('#detail a').evaluate(a=>a.href))
+            assert.equal(response.status(),200)
+            assert.equal(await sample.locator('html').getAttribute('lang'),lang)
+            assert(await sample.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+            for(const view of ['restore','monitor']){
+              const element=sample.locator('#'+view)
+              assert((await element.innerText()).includes('SIMULATION'))
+              await element.screenshot({path:'screenshots/'+name+'-'+lang+'-'+view+'.png'})
+            }
+            console.log('CHECK',name,lang,'Nextcloud + 2 Laboransichten OK')
+          } finally {await sample.close()}
+        }
         await page.keyboard.press('Escape')
       }
       for(const i of [1,2,3,0]){
         const button=page.locator('#filters button').nth(i)
         await button.click()
         assert.equal(await button.getAttribute('aria-pressed'),'true')
-        assert.equal(await cards.count(),[7,1,4,2][i])
+        assert.equal(await cards.count(),[total,1,total-3,2][i])
+        if(!previous) assert.equal(await cards.filter({hasText:'Nextcloud'}).count(),(i===2 || i===0)?1:0)
         if(i===2 || i===0){
           const filter=i===2?'IT':lang==='de'?'Alle':'All'
           assert.equal((await button.innerText()).trim(),filter)
@@ -110,7 +131,7 @@ async function check(browser, url, name, options) {
     }
     await page.reload()
     await page.waitForSelector('.card')
-    assert.equal(await cards.count(),7)
+    assert.equal(await cards.count(),total)
     assert.equal(await project.count(),1)
     assert.deepEqual(errors,[])
     assert.deepEqual(mismatches,[])

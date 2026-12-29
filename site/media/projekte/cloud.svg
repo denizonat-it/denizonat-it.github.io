@@ -1,0 +1,14 @@
+<svg viewBox="0 0 360 210" xmlns="http://www.w3.org/2000/svg" width="720" height="420" role="img" aria-label="Client – HTTPS – App – SQL, Redis, Storage">
+<defs>
+<pattern id="grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".75" fill="#ffffff38"/></pattern>
+</defs>
+<rect width="360" height="210" fill="#232523"/><rect width="360" height="210" fill="url(#grid)"/>
+<g fill="none" stroke="#ff6732" stroke-width="2">
+<path d="M75 106H140m-7-6 7 6-7 6M212 106H270m-8-6 8 6-8 6M239 106V42h31m-8-6 8 6-8 6m-23 58v64h31m-8-6 8 6-8 6"/>
+<g stroke="#f8f8f4"><rect x="22" y="85" width="52" height="36" rx="4"/><path d="M17 128h62M42 121v7m10 0v-7"/>
+<rect x="271" y="24" width="73" height="36" rx="7"/><rect x="271" y="88" width="73" height="36" rx="7"/><rect x="271" y="152" width="73" height="36" rx="7"/></g></g>
+<rect x="142" y="72" width="70" height="68" rx="16" fill="#ff6732"/>
+<path d="M163 114a9 9 0 0 1 1-18a13 13 0 0 1 25 0a9 9 0 0 1 1 18Z" fill="none" stroke="#232523" stroke-width="2.5"/>
+<g text-anchor="middle" fill="#f8f8f4" font-family="monospace" font-size="12">
+<text x="48" y="149">Client</text><text x="108" y="95">HTTPS</text><text x="177" y="159">Nextcloud</text><text x="308" y="46">SQL</text><text x="308" y="110">Redis</text><text x="308" y="174">Storage</text>
+</g></svg>
