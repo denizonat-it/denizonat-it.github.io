@@ -38,8 +38,26 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+          name: github-pages-${{ github.run_attempt }}
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+  status:
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: read
+    steps:
+      - name: Check Pages settings
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pages" --jq '{html_url,build_type,status,https_enforced,public,cname}'
+      - name: Check published files
+        run: |
+          for path in / /index.html /style.css /app.js /content.js; do
+            curl -sS -o /dev/null -w "%{http_code} %{url_effective}\\n" "https://denizonat-it.github.io$path"
+          done
   browser:
     needs: publish
     if: >-
@@ -59,19 +77,21 @@ jobs:
           ;(async()=>{
             const browser=await chromium.launch()
             try {
+              const failures=[]
               for(const [name,options] of Object.entries({
                 Desktop:{viewport:{width:1440,height:900}},
                 Smartphone:devices['Pixel 7']
               })){
                 const page=await browser.newPage(options)
+                try {
                 const errors=[]
                 page.on('pageerror',e=>errors.push(e.message))
                 const url='https://denizonat-it.github.io/'
                 let result
-                for(let attempt=1;attempt<=11;attempt++){
+                for(let attempt=1;attempt<=4;attempt++){
                   result=await page.goto(url,{timeout:30000})
                   console.log(name,attempt,result.status(),page.url(),await page.title())
-                  if(result.status()!==404 || attempt===11) break
+                  if(result.status()!==404 || attempt===4) break
                   await new Promise(resolve=>setTimeout(resolve,30000))
                 }
                 assert.equal(result.status(),200)
@@ -100,8 +120,9 @@ jobs:
                 }
                 assert.deepEqual(errors,[])
                 console.log(name,'OK')
-                await page.close()
+                } catch(error){console.error(name,error);failures.push(name)} finally {await page.close()}
               }
+              assert.deepEqual(failures,[])
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1})
           JS
