@@ -48,7 +48,7 @@ jobs:
           (needs.publish.result == 'success' || github.event_name == 'push' || github.event_name == 'schedule') }}
     runs-on: ubuntu-24.04
     permissions: {}
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - run: |
           npm install --ignore-scripts --no-audit --no-fund playwright@1.56.1
@@ -66,7 +66,14 @@ jobs:
                 const page=await browser.newPage(options)
                 const errors=[]
                 page.on('pageerror',e=>errors.push(e.message))
-                const result=await page.goto('https://denizonat-it.github.io/')
+                const url='https://denizonat-it.github.io/'
+                let result
+                for(let attempt=1;attempt<=11;attempt++){
+                  result=await page.goto(url,{timeout:30000})
+                  console.log(name,attempt,result.status(),page.url(),await page.title())
+                  if(result.status()!==404 || attempt===11) break
+                  await new Promise(resolve=>setTimeout(resolve,30000))
+                }
                 assert.equal(result.status(),200)
                 assert.equal(page.url(),'https://denizonat-it.github.io/')
                 await page.waitForSelector('.card')
