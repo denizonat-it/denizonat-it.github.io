@@ -49,7 +49,7 @@ $('#filters').innerHTML=['',...categories].map(c=>`<button aria-pressed="${c===f
 $('#filters').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{filter=categories[i-1]||'';gallery();$('#filters').children[i].focus()})
 $('#grid').innerHTML=projects.map((p,i)=>filter&&filter!==p.category?'':`<button class="card" data-id="${i}">${cover(p,i)}<div><em>${p.tags}</em><h3>${tr(p.title)} ↗</h3></div></button>`).join('')
 }
-$('#grid').onclick=e=>{
+$('#grid').onclick=$('#steps').onclick=e=>{
 const id=e.target.closest('button')?.dataset.id
 if(id==null)return
 const p=projects[id]
@@ -83,7 +83,8 @@ $('#projects b').textContent=t('Auswahl','Selected work')
 $('#projects h2').textContent=t('Projektgalerie','Project gallery')
 $('#career b').textContent=t('Berufliche Stationen','Career timeline')
 $('#career h2').textContent=t('Werdegang','Career')
-$('#steps').innerHTML=career.length?career.map(s=>`<div class="step"><i></i><em>${tr(s.date)}</em><h3>${tr(s.title)}</h3><p>${tr(s.text)}</p></div>`).join(''):`<div class="step"><i></i>${t('Berufliche Stationen folgen.','Career milestones coming soon.')}</div>`
+const entry=s=>`<article class="${s.date?'step':'study'}">${s.date?`<i></i><em>${tr(s.date)}</em>`:''}<h3>${tr(s.title)}</h3><p>${tr(s.text)}</p>${s.extra?`<p>${tr(s.extra)}</p>`:''}${s.links?`<div class="related"><em>${t('Passende Projekte','Related projects')}</em>${s.links.map(id=>`<button data-id="${id}" aria-haspopup="dialog">${tr(projects[id].title)} ↗</button>`).join('')}</div>`:''}</article>`
+$('#steps').innerHTML=`<ul class="strengths">${strengths.map(x=>`<li>${tr(x)}</li>`).join('')}</ul>`+career.map(entry).join('')+`<h2>${t('Eigene Projekte und Weiterbildung','Independent projects and learning')}</h2>`+independent.map(entry).join('')
 $('#closeBtn').ariaLabel=t('Schließen','Close')
 gallery()
 }

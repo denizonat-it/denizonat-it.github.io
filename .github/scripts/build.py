@@ -20,5 +20,8 @@ for name in ['content.js', 'app.js', 'style.css']:
     (out / name).write_bytes(data)
     print(name, asset)
 (out / 'index.html').write_text(html, encoding='utf-8')
-if (source / 'media').is_dir():
-    shutil.copytree(source / 'media', out / 'media', ignore=shutil.ignore_patterns('.*'))
+# Nur die zwei geprüften Laboransichten gehören ins öffentliche Paket.
+for relative in ('media/projekte/cloud.svg', 'media/screenshots/cloud-lab.html'):
+    target = out / relative
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(source / relative, target)

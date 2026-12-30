@@ -46,3 +46,12 @@ dialog::backdrop{background:#0009}
 @media(max-width:900px){nav{gap:15px}#grid{grid-template-columns:1fr 1fr}#actions a{padding:13px}#intro{padding:60px 0}}
 @media(max-width:740px){header{flex-wrap:wrap;height:105px}nav{order:3;width:100%;justify-content:space-between}#intro,#grid{grid-template-columns:1fr}h1{font-size:15vw}#intro{padding:42px 0 10px}figure{max-width:460px;margin:20px auto 0;width:100%}#filters button{padding:8px 11px}#projects,#career{padding:34px 0}small{font-size:10px}#actions a{font-size:13px}strong{margin-left:5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#steps{overflow-wrap:anywhere;hyphens:auto}
+.strengths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px;padding:0;margin:0 0 42px;list-style:none}
+.strengths li{border-top:2px solid var(--accent);padding:14px 0;font-weight:600;line-height:1.45}
+#steps p{max-width:72ch;font-size:clamp(16px,1.3vw,19px)}
+#steps p+p{border-left:2px solid var(--accent);padding-left:16px;margin-top:16px}
+.related{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin-top:12px}
+.related button{text-align:left;min-height:44px;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px;line-height:1.6}
+.study{padding:18px 0;border-top:1px solid var(--line)}

@@ -1,4 +1,4 @@
-const { chromium, firefox, devices } = require('playwright')
+const { chromium, firefox, webkit, devices } = require('playwright')
 const assert = require('node:assert/strict')
 const { createHash } = require('node:crypto')
 const { readFileSync, mkdirSync } = require('node:fs')
@@ -47,7 +47,7 @@ async function check(browser, url, name, options) {
     assert.equal(page.url(),url)
     const htmlHash=hash(await result.body())
     const previous=staged && url===live && [oldHTML,'cd73b2ccdba179ae2128c0297b1f6162d1ee9e5a71f5bd1f0cf0ea99eb602070'].includes(htmlHash)
-    const previousHashes={'content.js':'01bd5959fb1cbc58ed8ce61c59e27397b5d124ada237cb3195a2038dca184f6c','app.js':'8da8bffafb27f8d8b8f0c57961f57d53c4ca61648324885d6ee780284c75ac53','style.css':expected('style.css')}
+    const previousHashes={'content.js':'01bd5959fb1cbc58ed8ce61c59e27397b5d124ada237cb3195a2038dca184f6c','app.js':'8da8bffafb27f8d8b8f0c57961f57d53c4ca61648324885d6ee780284c75ac53','style.css':'fce331aa307d4299b9c2ec097e06f271fd7164fec04fdf45d790017f179f4d9b'}
     const total=previous?7:8
     const legacy=htmlHash===oldHTML
     console.log('LIVE', name, url, 'index.html', htmlHash, legacy?'original':'versioniert')
@@ -72,7 +72,18 @@ async function check(browser, url, name, options) {
     const project=cards.filter({hasText:title})
     for(const lang of ['de','en']){
       assert.equal(await page.locator('html').getAttribute('lang'),lang)
-      assert.equal(await page.locator('.step').count(),5)
+      assert.equal(await page.locator('.step').count(),previous?5:7)
+      if(!previous){
+        assert.equal(await page.locator('.strengths li').count(),3)
+        assert.equal(await page.locator('.study').count(),3)
+        const links=page.locator('.related button')
+        assert.equal(await links.count(),10)
+        for(const link of await links.all()){
+          await link.click()
+          assert.equal(await page.locator('#detail h3').first().innerText(),(await link.innerText()).replace(/ ↗$/,''))
+          await page.keyboard.press('Escape')
+        }
+      }
       assert.equal(await cards.count(),total)
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
       assert(await page.locator('.float').evaluate(e=>e.getAnimations().length>0))
@@ -144,8 +155,16 @@ async function main(){
   const urls=staged?[live, process.env.PREVIEW]:[live]
   for(const url of urls){
     try{await compare(url)}catch(e){console.error(e);failures.push(url)}
-    for(const [engine,profiles] of [[chromium,{Desktop:{viewport:{width:1440,height:900}},Smartphone:devices['Pixel 7']}],[firefox,{Firefox:{viewport:{width:1440,height:900}}}]]){
-      const browser=await engine.launch()
+    const desktop={viewport:{width:1440,height:900}}
+    for(const [engine,profiles,launch] of [
+      [chromium,{Desktop:desktop,Smartphone:devices['Pixel 7']},{}],
+      [chromium,{Chrome:desktop},{channel:'chrome'}],
+      [firefox,{Firefox:desktop},{}],
+      [webkit,{WebKit:desktop,iPhone:devices['iPhone 13'],Tablet:devices['iPad (gen 7)']},{}]
+    ]){
+      let browser
+      try{browser=await engine.launch(launch)}
+      catch(e){console.error(e);failures.push(...Object.keys(profiles));continue}
       try{
         for(const [profile,options] of Object.entries(profiles)){
           const name=(url===live?'Live-':'Preview-')+profile
